@@ -12,11 +12,12 @@
 <meta property="og:title" content="初日の出、残り4枚。">
 <meta property="og:description" content="ピントを合わせて4枚撮ると、1枚のはがきができあがります。">
 <meta property="og:url" content="https://xionstarnumber14-hue.github.io/hatsuhinode/">
-<meta property="og:image" content="https://xionstarnumber14-hue.github.io/hatsuhinode/assets/ogp.png">
+<meta property="og:image" content="https://xionstarnumber14-hue.github.io/hatsuhinode/assets/cover.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://xionstarnumber14-hue.github.io/hatsuhinode/assets/ogp.png">
+<meta name="twitter:image" content="https://xionstarnumber14-hue.github.io/hatsuhinode/assets/cover.jpg">
+<link rel="preload" as="image" href="assets/opening-sky.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono&family=Shippori+Mincho&display=swap">
@@ -70,26 +71,24 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 #opening.go p, #opening.go #take { animation: rise 1.5s ease-out both; }
 #opening #to { margin-bottom: .7em; }
 #opening p:not(#to) { font-size: .86em; letter-spacing: .08em; text-indent: .08em; }
-#opening.go p:nth-child(1) { animation-delay: .3s; }
-#opening.go p:nth-child(2) { animation-delay: 1.2s; }
-#opening.go p:nth-child(3) { animation-delay: 2.1s; }
-#opening.go p:nth-child(4) { animation-delay: 2.6s; }
-#opening.go #take { animation-delay: 3.4s; }
+#opening.go p:nth-of-type(1) { animation-delay: .2s; }
+#opening.go p:nth-of-type(2) { animation-delay: .7s; }
+#opening.go p:nth-of-type(3) { animation-delay: 1.2s; }
+#opening.go p:nth-of-type(4) { animation-delay: 1.7s; }
+#opening.go #take { animation-duration: .6s; animation-delay: 0s; }
 #opening.all p, #opening.all #take { animation-duration: .5s; animation-delay: 0s !important; }
 /* 初日の出。賀詞なしの相手には出さない */
 #sky { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; pointer-events: none; }
 #opening > p { position: relative; }
 #sky::before {                                           /* 明けたばかりの空 */
   content: ""; position: absolute; left: 0; top: 0; right: 0; bottom: 26%;
-  background: linear-gradient(#d3e8ee 0%, #e9f0e8 30%, #fdf0d6 56%, #ffdcae 80%, #ffc48c 100%);
+  background: url(assets/opening-sky.webp) var(--gx, 50%) 100% / var(--gs, cover) no-repeat, linear-gradient(#d3e8ee 0%, #e9f0e8 30%, #fdf0d6 56%, #ffdcae 80%, #ffc48c 100%);
 }
 #sun {
   position: absolute; left: 50%; bottom: 26%; width: min(58vmin, 340px); height: min(58vmin, 340px); margin-left: calc(min(58vmin, 340px) / -2); border-radius: 50%;
   background: radial-gradient(circle at 50% 42%, #f4583c, #dd3a24 60%, #d0311d); box-shadow: 0 0 60px 16px rgba(255,236,196,.9), 0 0 170px 70px rgba(255,206,140,.6); transform: translateY(46%);
 }
-#sea { position: absolute; left: 0; right: 0; bottom: 0; height: 26%; background: linear-gradient(rgba(255,214,160,.6), rgba(255,236,206,.15) 40%, rgba(255,255,255,0)), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24' viewBox='0 0 48 24'%3E%3Cg stroke='%2374aab4' stroke-width='1.1'%3E%3Ccircle cx='0' cy='12' r='24' fill='%23dcedee'/%3E%3Ccircle cx='0' cy='12' r='23' fill='none'/%3E%3Ccircle cx='0' cy='12' r='16.5' fill='none'/%3E%3Ccircle cx='0' cy='12' r='10' fill='none'/%3E%3Ccircle cx='0' cy='12' r='3.5' fill='none'/%3E%3Ccircle cx='48' cy='12' r='24' fill='%23dcedee'/%3E%3Ccircle cx='48' cy='12' r='23' fill='none'/%3E%3Ccircle cx='48' cy='12' r='16.5' fill='none'/%3E%3Ccircle cx='48' cy='12' r='10' fill='none'/%3E%3Ccircle cx='48' cy='12' r='3.5' fill='none'/%3E%3Ccircle cx='24' cy='24' r='24' fill='%23dcedee'/%3E%3Ccircle cx='24' cy='24' r='23' fill='none'/%3E%3Ccircle cx='24' cy='24' r='16.5' fill='none'/%3E%3Ccircle cx='24' cy='24' r='10' fill='none'/%3E%3Ccircle cx='24' cy='24' r='3.5' fill='none'/%3E%3Ccircle cx='0' cy='36' r='24' fill='%23dcedee'/%3E%3Ccircle cx='0' cy='36' r='23' fill='none'/%3E%3Ccircle cx='0' cy='36' r='16.5' fill='none'/%3E%3Ccircle cx='0' cy='36' r='10' fill='none'/%3E%3Ccircle cx='0' cy='36' r='3.5' fill='none'/%3E%3Ccircle cx='48' cy='36' r='24' fill='%23dcedee'/%3E%3Ccircle cx='48' cy='36' r='23' fill='none'/%3E%3Ccircle cx='48' cy='36' r='16.5' fill='none'/%3E%3Ccircle cx='48' cy='36' r='10' fill='none'/%3E%3Ccircle cx='48' cy='36' r='3.5' fill='none'/%3E%3C/g%3E%3C/svg%3E") 50% 0 / 64px 32px, #dcedee; }
-#sea::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: linear-gradient(90deg, transparent, #ffe2a8 30%, #fff3d2 50%, #ffe2a8 70%, transparent); }
-#sea::after { content: ""; position: absolute; left: 50%; top: 0; width: min(40vmin, 240px); height: 100%; transform: translateX(-50%); background: radial-gradient(closest-side at 50% 0, rgba(255,170,120,.6), rgba(255,190,140,0)); }
+#sea { position: absolute; left: 0; right: 0; bottom: 0; height: 26%; background: url(assets/opening-sea.webp) var(--gx, 50%) 0 / var(--gs, cover) no-repeat, #bcd3df; }
 #opening.go #sun { animation: sunrise 6s cubic-bezier(.2,.6,.3,1) both; }
 #opening.go #sky { animation: dawn 4.5s ease-out both; }
 @keyframes sunrise { from { transform: translateY(104%); } to { transform: translateY(46%); } }
@@ -145,12 +144,21 @@ body:not(.quiet) #take { position: absolute; bottom: calc(max(24px, 13vh - 27px)
 #sound[aria-pressed="false"] { opacity: .5; }
 #sound[aria-pressed="false"]::after { transform: rotate(-45deg) scaleX(1); }
 
+#mute { position: fixed; z-index: 4; right: calc(8px + env(safe-area-inset-right)); height: 44px; min-width: 44px; padding: 0 10px; font-size: 15px; line-height: 44px; text-align: center; }
+#mute[aria-pressed="false"] { opacity: .6; }
+#mute.top { top: calc(8px + env(safe-area-inset-top)); }
+#mute.low { bottom: calc(6px + env(safe-area-inset-bottom)); }
+#film { display: inline-flex; gap: 4px; margin-left: 12px; vertical-align: -1px; }   /* 残りのコマ */
+#film i { width: 13px; height: 16px; border: 1.5px solid var(--red); border-radius: 2.5px; background: var(--red); transition: background .4s; }
+#film i.used { background: none; opacity: .5; }
+
 #stage { flex: none; margin-top: auto; position: relative; width: var(--fw); aspect-ratio: var(--a); }
 #finder {
   position: absolute; left: 0; top: 0; display: block; width: 100%; height: 100%;   /* 前の写真の形に引っぱられないよう、枠だけに従う */
   border-radius: 7px; background: #eadfca;
-  box-shadow: 0 0 0 6px #fffdf8, 0 0 0 7px rgba(120,92,60,.28), 0 8px 26px rgba(120,88,50,.24);
+  box-shadow: 0 0 0 6px #fffdf8, 0 0 0 7px rgba(120,92,60,.28), 0 8px 26px rgba(120,88,50,.24); transition: box-shadow .35s;
 }
+#finder.fit { box-shadow: 0 0 0 6px #f0c765, 0 0 0 7px #c9962f, 0 0 26px 8px rgba(240,190,80,.6); }   /* 合ったら、枠が金色に光る */
 /* ファインダーから漏れる灯り */
 #spill {
   position: absolute; left: -30%; top: -55%; width: 160%; height: 210%;
@@ -321,7 +329,8 @@ body:not(.quiet) #take { position: absolute; bottom: calc(max(24px, 13vh - 27px)
   content: ""; position: absolute; left: 0; top: 0; right: 0; bottom: 0; pointer-events: none;
   background: linear-gradient(105deg, rgba(255,255,255,.22), rgba(255,255,255,0) 40%, rgba(90,60,30,.07));
 }
-#slot { position: relative; flex: none; width: calc(100% - 28px); height: 92cqw; margin: 14px 14px 0; pointer-events: none; }
+#slot { position: relative; flex: none; width: calc(100% - 28px); height: var(--sh, 92cqw); margin: 14px 14px 0; pointer-events: none; }
+.named #slot { --sh: 84cqw; } .named.quiet #slot { --sh: 80cqw; }   /* 宛名の1行ぶん、写真を小さく */
 #slot > * { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: contain; transition: opacity 1.2s ease-in-out; }
 #slot img { opacity: 0; }
 #slot img.on { opacity: 1; }
@@ -420,7 +429,7 @@ body:not(.quiet) #card::before { content: ""; position: absolute; left: 5px; top
   #bar { grid-column: 1; grid-row: 1; }
   body:not(.quiet) #opening { align-items: flex-start; padding: 7vh 0 0 max(6vw, env(safe-area-inset-left)); font-size: 20px; }
   body:not(.quiet) #opening p { text-align: left; text-indent: 0; line-height: 2; }
-  body:not(.quiet) #sun { left: 74%; } body:not(.quiet) #sea::after { left: 74%; }
+  body:not(.quiet) #sun { left: 74%; } #sky { --gx: 2%; --gs: max(150%, 150vh) auto; }   /* 光の筋を、日の出の真下に合わせる */
   body:not(.quiet) #take { bottom: 16px; }
   #stage { grid-column: 1; grid-row: 2 / 5; align-self: center; margin: 0; }
   #words { grid-column: 2; grid-row: 1 / 3; align-self: center; margin: 0; }
@@ -441,9 +450,10 @@ body:not(.quiet) #card::before { content: ""; position: absolute; left: 5px; top
   <button id="take" class="pill" type="button">はじめる</button>
 </section>
 
+<button id="mute" type="button" aria-pressed="true" hidden></button>
 <main id="shooting" hidden>
   <div id="bar">
-    <div id="left">残り<b id="count">4</b>枚</div>
+    <div id="left">残り<b id="count">4</b>枚<span id="film" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
     <button id="sound" type="button" aria-label="音" aria-pressed="true">♪</button>
   </div>
   <div id="stage">
@@ -471,7 +481,7 @@ body:not(.quiet) #card::before { content: ""; position: absolute; left: 5px; top
     <p id="guide">写真を指でこすってください</p>
     <button id="turn" class="pill" type="button">裏返す</button>
     <div id="acts">
-      <button id="send" class="pill" type="button">撮った写真を送る</button>
+      <button id="send" class="pill" type="button">写真を保存・送る</button>
       <button id="again" type="button">もう一度撮る</button>
     </div>
   </div>
@@ -504,7 +514,7 @@ body:not(.quiet) #card::before { content: ""; position: absolute; left: 5px; top
    差し替え箇所
    ================================================================== */
 const CONFIG = {
-  version: "v2.1",
+  version: "v2.2",
   defaultName: "あなた",
   greeting:      { lines: ["明けましておめでとうございます🎍", "本年もどうぞよろしくお願いします！！"], date: "2027年 元日" },
   greetingQuiet: { lines: ["寒い日が続きますが、お元気ですか。", "昨年はお世話になりました。", "本年もよろしくお願いします。"], date: "2027年 一月" },
@@ -514,7 +524,7 @@ const CONFIG = {
 /* 写真に添える言葉。good は1枚目から順に使う */
 const CAPTIONS = {
   good: ["くっきり撮れました。", "きれいに撮れています。", "ピントがぴったりです。", "最後の1枚もきれいに撮れました。"],
-  blur: "少しぼけましたが、これも味のある1枚です。",
+  blur: "やわらかい雰囲気の1枚になりました。",
 };
 /* 撮影中の一言 */
 const SAY = {
@@ -702,6 +712,7 @@ const photoAt = pos => CONFIG.photos[deck[(pos % TOTAL + TOTAL) % TOTAL]];
 function seen(pos) { try { localStorage.setItem(KEEP, JSON.stringify({ deck, at: pos + 1 })); } catch (e) {} }
 const load = src => new Promise(done => {
   const im = new Image(); im.onload = () => done(im.naturalWidth ? im : null); im.onerror = () => done(null); im.src = src;
+  setTimeout(() => done(null), 15000);                 // 待ちすぎない
 });
 let roll = [];                                         // これから撮る4枚。それぞれ Promise
 async function preparePic(slot) {
@@ -717,7 +728,9 @@ async function preparePic(slot) {
   }
   return null;
 }
-const prepareRoll = () => { roll = [0, 1, 2, 3].map(preparePic); };
+const prepareRoll = () => {                              // 1枚目を先に仕上げ、残りは順に
+  let last = Promise.resolve(); roll = [0, 1, 2, 3].map(i => last = last.then(() => preparePic(i)));
+};
 
 /* ==================================================================
    音（すべて合成）
@@ -847,7 +860,7 @@ const judge = (pic, focus) => Math.abs(focus - pic.target) < .06 ? "good" : "blu
 function say(text) { if ($("say").textContent !== text) $("say").textContent = text; }
 async function startScene(n) {
   Object.assign(game, { scene: n, pic: null, mode: "wait", speed: 0, time: 0 });
-  touched(); $("clock").textContent = n + "枚目"; $("hint").textContent = SAY.hint; $("count").textContent = game.left;
+  touched(); $("clock").textContent = n + "枚目"; $("hint").textContent = SAY.hint; countLeft();
   say(SAY.wait); $("words").classList.remove("off");
   const mine = roll, pic = await roll[n - 1];
   if (mine !== roll || game.state !== "shooting" || game.scene !== n) return;
@@ -880,6 +893,7 @@ $("take").addEventListener("click", () => {
   if ($("cover").classList.contains("on")) return;
   sound.wake(); cut(() => openShooting());
 });
+function countLeft() { $("count").textContent = game.left; [...$("film").children].forEach((e, i) => e.classList.toggle("used", i >= game.left)); }
 function touched() { game.idle = 0; $("hint").classList.remove("on"); }
 
 function release() {
@@ -898,7 +912,7 @@ function release() {
 function nextFrame() {
   game.left--;
   if (game.scene < 4) return startScene(game.scene + 1);
-  $("count").textContent = 0; game.mode = "done"; cut(openDarkroom);
+  countLeft(); game.mode = "done"; cut(openDarkroom);
 }
 
 /* ---- ピントリング ---- */
@@ -974,7 +988,12 @@ function drawRing() {
 const shutter = $("shutter");
 shutter.addEventListener("pointerdown", e => { if (e.button) return; e.preventDefault(); sound.wake(); release(); });
 shutter.addEventListener("click", e => { if (e.detail === 0) release(); });   // 読み上げ操作など
-$("sound").addEventListener("click", () => { sound.toggle(); $("sound").setAttribute("aria-pressed", sound.on); });
+function showMute() {
+  for (const id of ["sound", "mute"]) $(id).setAttribute("aria-pressed", sound.on);
+  $("mute").textContent = sound.on ? "♪ 音あり" : "♪ 音なし";
+}
+for (const id of ["sound", "mute"]) $(id).addEventListener("click", () => { sound.toggle(); showMute(); });
+showMute();
 for (const ev of ["pointerdown", "pointerup", "click", "keydown"]) addEventListener(ev, () => sound.wake(), { passive: true });
 
 addEventListener("keydown", e => {
@@ -1082,7 +1101,7 @@ function guide() {
   if (show) $("finger").style.setProperty("--d", gap > 0 ? 1 : -1);
   flag($("finger"), "on", show);
   const ready = live && !off && game.idle > .25;                                 // ピントが合ったら、次はシャッター
-  flag($("shutter"), "ready", ready);
+  flag($("shutter"), "ready", ready); flag(finder, "fit", live && !off);
   if (live) { if (ready) say(SAY.press); else if (off) say(SAY.focus); }
 }
 function step(dt) {
@@ -1099,11 +1118,12 @@ function step(dt) {
     }
     // 合う所の近くで手を離すと、すっと吸い付く
     const goal = game.pic.target;
-    if (!drag && !k && Math.abs(game.speed) < .3 && Math.abs(game.want - goal) < .055) { game.speed = 0; game.want += (goal - game.want) * (1 - Math.exp(-dt * 9)); }
+    if (!drag && !k && Math.abs(game.speed) < .3 && Math.abs(game.want - goal) < .075) { game.speed = 0; game.want += (goal - game.want) * (1 - Math.exp(-dt * 9)); }
     game.focus += (game.want - game.focus) * (1 - Math.exp(-dt * 26));
     if (Math.abs(game.want - game.focus) < .0004) game.focus = game.want;
     guide();
-    if (game.idle > 8) $("hint").classList.add("on");
+    if (Math.abs(game.pic.target - game.focus) < .05) $("hint").classList.remove("on");
+    else if (game.idle > (game.scene === 1 ? 2.5 : 8)) $("hint").classList.add("on");
   }
   if (debugBox) {
     const last = game.shots[game.shots.length - 1];
@@ -1288,7 +1308,7 @@ function labStep(dt) {
       lab.dens[k] += (lab.want[k] - lab.dens[k]) * (1 - Math.exp(-dt * 2.6 * lab.rough[k]));
       rest += lab.dens[k];
     }
-    if (!lab.auto && done / (GW * GH) >= .60 && lab.printed === 4) { lab.auto = true; $("guide").classList.remove("on"); }
+    if (!lab.auto && (done / (GW * GH) >= .35 || lab.idle > 7) && lab.printed === 4) { lab.auto = true; $("guide").classList.remove("on"); }
     if (lab.auto && rest / (GW * GH) > .97) { lab.phase = "still"; lab.t = 0; }
   } else if (lab.phase === "still" && lab.t > .45) { lab.phase = "light"; lab.t = 0; sound.ambience(4); }
   else if (lab.phase === "light") { lab.red = 1 - smooth(0, .55, lab.t); if (lab.t > .95) { lab.phase = "tint"; lab.t = 0; } }
@@ -1299,7 +1319,10 @@ function labStep(dt) {
 }
 
 const screens = ["opening", "shooting", "lab", "make"];
-function show(id) { for (const s of screens) $(s).hidden = s !== id; }
+function show(id) {
+  for (const s of screens) $(s).hidden = s !== id;
+  $("mute").hidden = id !== "opening" && id !== "lab"; $("mute").className = id === "opening" ? "top" : "low";
+}
 function openDarkroom() {
   game.state = "darkroom"; sound.ambience(0);
   Object.assign(lab, { phase: "bath", t: 0, clock: 0, idle: 0, red: 1, tint: 0, rings: [], last: null, key: 0, stir: 0, auto: false, printed: 0, path: 0, ringAt: 0 });
@@ -1396,7 +1419,9 @@ function readGuest() {
   document.body.classList.toggle("quiet", guest.quiet);
   const g = guest.quiet ? CONFIG.greetingQuiet : CONFIG.greeting, box = $("greeting");
   box.textContent = "";
-  for (const t of [...g.lines, g.date]) { const p = document.createElement("p"); p.textContent = t; box.append(p); }
+  document.body.classList.toggle("named", guest.name !== CONFIG.defaultName);
+  const dear = guest.name === CONFIG.defaultName ? [] : [guest.name + "へ"];
+  for (const t of [...dear, ...g.lines, g.date]) { const p = document.createElement("p"); p.textContent = t; box.append(p); }
   const seal = document.createElement("span"); seal.className = "seal"; seal.textContent = "未"; seal.setAttribute("aria-hidden", "true"); box.lastChild.append(seal);   // 2027年の干支
 }
 addEventListener("hashchange", () => {
@@ -1458,7 +1483,7 @@ $("saverClose").addEventListener("click", closeSaver);
 addEventListener("keydown", e => { if (e.key === "Escape") closeSaver(); });
 
 /* ---- 残りの写真 ----  はがきの写真が、ひとりでに残りの写真へ移り変わる。さわって選んだり、めくったりはできない */
-const HOLD = 3400;                                      // 1枚を見せる時間（ミリ秒）
+const HOLD = 5000;                                      // 1枚を見せる時間（ミリ秒）
 let slideTimer = 0;
 const slides = [...document.querySelectorAll("#slot img")];
 function slideShow() {
@@ -1467,7 +1492,7 @@ function slideShow() {
   const alive = () => game.state === "card" && game.shots === mine;
   async function next() {
     if (!alive()) return;
-    if (document.hidden) { slideTimer = setTimeout(next, 800); return; }
+    if (document.hidden || $("saver").classList.contains("on")) { slideTimer = setTimeout(next, 800); return; }
     if (k === rest) {                                   // ひとまわりしたら、撮った写真に戻る
       k = 0; $("slot").classList.remove("moving"); slides.forEach(i => i.classList.remove("on"));
       slideTimer = setTimeout(next, HOLD * 2); return;
@@ -1481,7 +1506,7 @@ function slideShow() {
     seen(pos); deckAt = pos + 1; if (k < rest) load(photoAt(from + k));
     slideTimer = setTimeout(next, HOLD);
   }
-  if (rest > 0) slideTimer = setTimeout(next, 6800);    // 挨拶文を読み終えたころから
+  if (rest > 0) slideTimer = setTimeout(next, 8000);    // 挨拶文を読み終えたころから
 }
 function stopSlides() { clearTimeout(slideTimer); $("slot").classList.remove("moving"); slides.forEach(i => { i.classList.remove("on"); i.removeAttribute("src"); }); }
 
