@@ -514,7 +514,7 @@ body:not(.quiet) #card::before { content: ""; position: absolute; left: 5px; top
    差し替え箇所
    ================================================================== */
 const CONFIG = {
-  version: "v2.2",
+  version: "v2.3",
   defaultName: "あなた",
   greeting:      { lines: ["明けましておめでとうございます🎍", "本年もどうぞよろしくお願いします！！"], date: "2027年 元日" },
   greetingQuiet: { lines: ["寒い日が続きますが、お元気ですか。", "昨年はお世話になりました。", "本年もよろしくお願いします。"], date: "2027年 一月" },
@@ -735,8 +735,79 @@ const prepareRoll = () => {                              // 1枚目を先に仕�
 /* ==================================================================
    音（すべて合成）
    ================================================================== */
+/* 収録した音。assets/audio/ の mp3。届く前や読めないときは、下の合成音が代わりに鳴る */
+const LOOPS = ["amb_01_shooting_dawn", "amb_02_darkroom_quiet", "amb_03_contact_paper", "amb_04_morning_sea", "se_water_rub_loop"];
+const SHOTS = ["ui_take_button", "sound_toggle", "focus_tick", "focus_lock", "shutter_01", "shutter_02", "shutter_03", "film_wind", "darkroom_dip", "water_drop_01", "water_drop_02", "water_drop_03",
+  "develop_bloom", "photo_open", "photo_swipe", "photo_close", "card_flip", "koto_celebration", "quiet_chime", "send_complete"].map(n => "se_" + n);
+const BGM = "bgm_main_sunrise";
+const AMB = [0, .15, .11, .10, .26];                    // 環境音の大きさ（場面ごと）
 const sound = {
   on: true, ctx: null, out: null, noise: null,
+  raw: {}, buf: {}, bed: {}, scene: 0, tune: null, tuneAt: 0,
+  /* 先に取り寄せておく。写真の1枚目が届いてから始める */
+  prefetch() {
+    if (this.asked) return; this.asked = true;
+    const get = n => this.raw[n] = fetch(`assets/audio/${n}.mp3`).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
+    [...SHOTS, ...LOOPS].forEach(get);
+    Promise.all(Object.values(this.raw)).then(() => { if (!guest.quiet) get(BGM); this.decode(); });
+    this.decode();
+  },
+  decode() {                           // 最初にさわったあと、鳴らせる形にする
+    if (!this.ctx) return;
+    for (const n of Object.keys(this.raw)) {
+      const p = this.raw[n]; if (p.taken) continue; p.taken = true;
+      p.then(async a => {
+        if (!a) return;
+        let c = this.ctx;
+        if (n === BGM) try { c = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, 1, 24000); } catch (e) { c = this.ctx; }   // 長い曲は、少ないメモリで持つ
+        const b = await new Promise((ok, no) => { const r = c.decodeAudioData(a, ok, no); if (r && r.catch) r.catch(no); });
+        this.buf[n] = LOOPS.includes(n) ? this.seamless(b) : b;
+        if (n === BGM) this.music(this.tuneAt); else if (n.startsWith("amb_")) this.ambience(this.scene);
+      }).catch(() => {});
+    }
+  },
+  seamless(b) {                        // 終わりを頭に重ねて、つなぎ目をなくす
+    const cut = Math.round(b.sampleRate * .06), f = Math.round(b.sampleRate * .5), n = b.length - cut * 2 - f, o = this.ctx.createBuffer(b.numberOfChannels, n, b.sampleRate);
+    for (let k = 0; k < b.numberOfChannels; k++) {
+      const x = b.getChannelData(k), y = o.getChannelData(k); y.set(x.subarray(cut, cut + n));
+      for (let i = 0; i < f; i++) { const p = i / f * Math.PI / 2; y[i] = x[cut + i] * Math.sin(p) + x[cut + n + i] * Math.cos(p); }
+    }
+    return o;
+  },
+  play(name, vol = .7, delay = 0) {    // 鳴らせたら true
+    const b = this.buf["se_" + name];
+    if (!this.ctx || !b) return false;
+    const s = this.ctx.createBufferSource(), g = this.ctx.createGain();
+    s.buffer = b; g.gain.value = vol; s.connect(g); g.connect(this.out); s.start(this.ctx.currentTime + delay);
+    return true;
+  },
+  loop(n) {
+    if (!this.bed[n] && this.buf[n]) {
+      const s = this.ctx.createBufferSource(), g = this.ctx.createGain();
+      s.buffer = this.buf[n]; s.loop = true; g.gain.value = 0; s.connect(g); g.connect(this.out); s.start(); this.bed[n] = g;
+    }
+    return this.bed[n];
+  },
+  music(vol, ease = 1.4) {             // 曲。0 で静かに消え、次は頭から
+    this.tuneAt = vol = guest.quiet ? 0 : vol;
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    if (!vol) { if (this.tune) { this.tune.g.gain.setTargetAtTime(0, t, .5); this.tune.s.stop(t + 3); this.tune = null; } return; }
+    if (!this.tune) {
+      if (!this.buf[BGM]) return;
+      const s = this.ctx.createBufferSource(), g = this.ctx.createGain();
+      s.buffer = this.buf[BGM]; s.loop = true; g.gain.value = 0; s.connect(g); g.connect(this.out); s.start(); this.tune = { s, g };
+    }
+    this.tune.g.gain.cancelScheduledValues(t); this.tune.g.gain.setTargetAtTime(vol, t, ease);
+  },
+  reveal() {                           // はがきが返る。曲をいったん引いて、琴（喪中の相手には静かな和音）
+    this.play("card_flip", .6, .2);
+    if (guest.quiet) { this.play("quiet_chime", .6, 1.15); return; }
+    if (this.play("koto_celebration", .85, 1.15)) {
+      this.music(.05, .35);
+      if (this.tune) this.tune.g.gain.setTargetAtTime(this.tuneAt = .34, this.ctx.currentTime + 5, 1.6);
+    } else this.koto(.9);
+  },
   wake() {
     try {
       if (!this.ctx) {
@@ -749,12 +820,19 @@ const sound = {
         const d = this.noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       }
       if (this.ctx.state !== "running" && !document.hidden) this.ctx.resume().catch(() => {});
+      this.decode();
     } catch (e) { this.ctx = null; }   // 音が使えなくても、そのまま遊べる
   },
   /* 環境音。低いうなりと、風（朝は波）の2つを場面ごとに混ぜる */
   ambience(scene) {
+    this.scene = scene;
     if (!this.ctx) return;
     const c = this.ctx, t = c.currentTime;
+    if (LOOPS.slice(0, 4).every(n => this.buf[n])) {
+      LOOPS.slice(0, 4).forEach((n, i) => { if (scene === i + 1 || this.bed[n]) this.loop(n).gain.setTargetAtTime(scene === i + 1 ? AMB[scene] : 0, t, .7); });
+      if (this.air) { this.air.low.g.gain.setTargetAtTime(0, t, .6); this.air.wind.g.gain.setTargetAtTime(0, t, .6); }
+      return;
+    }
     if (!this.air) {
       const bed = (type, freq, q, offset, rate, depth) => {
         const s = c.createBufferSource(), f = c.createBiquadFilter(), sway = c.createGain(), g = c.createGain(), o = c.createOscillator(), d = c.createGain();
@@ -773,6 +851,13 @@ const sound = {
   water(level) {                       // 現像液。こする強さに合わせて揺れる
     if (!this.ctx) return;
     const c = this.ctx, t = c.currentTime;
+    if (this.buf.se_water_rub_loop) {
+      if (this.wet) this.wet.g.gain.setTargetAtTime(0, t, .07);
+      if (!level && !this.bed.se_water_rub_loop) return;
+      this.loop("se_water_rub_loop").gain.setTargetAtTime(.6 * level, t, .08);
+      if (level > .3 && t - (this.dropAt || 0) > .22 && Math.random() < .07) { this.dropAt = t; this.play("water_drop_0" + (1 + Math.random() * 3 | 0), .3 + .15 * Math.random()); }
+      return;
+    }
     if (!this.wet) {
       const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
       s.buffer = this.noise; s.loop = true; f.type = "bandpass"; f.frequency.value = 700; f.Q.value = 1.1; g.gain.value = 0;
@@ -804,6 +889,7 @@ const sound = {
   toggle() {
     this.on = !this.on; this.wake();
     if (this.ctx) this.out.gain.setTargetAtTime(this.on ? 1 : 0, this.ctx.currentTime, .02);
+    if (this.on) this.play("sound_toggle", .5, .05);
   },
   hiss(at, dur, freq, q, vol, type = "bandpass", attack = .001) {
     const c = this.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
@@ -821,6 +907,8 @@ const sound = {
   },
   shutter() {                          // 先幕、後幕、そして箱の響き
     if (!this.ctx) return;
+    this.cam = ((this.cam || 0) + 1 + (Math.random() * 2 | 0)) % 3;    // 3つの音を、続けて同じにならないように
+    if (this.play("shutter_0" + (this.cam + 1), .9)) return;
     const t = this.ctx.currentTime + .004;
     this.hiss(t, .022, 3400, 1.2, 1.1); this.hiss(t, .055, 1150, 2.2, .8);
     this.thump(t, .075, 190, 72, .75);
@@ -829,7 +917,7 @@ const sound = {
     this.thump(t + .080, .06, 140, 64, .4);
   },
   wind(delay, dur) {                   // 歯車が細かく鳴って、最後に止まる
-    if (!this.ctx) return;
+    if (!this.ctx || this.play("film_wind", .6, delay)) return;
     const t = this.ctx.currentTime + delay, n = 13;
     this.hiss(t, dur * .95, 620, .9, .10, "bandpass", dur * .3);
     for (let i = 0; i < n; i++) {
@@ -875,13 +963,13 @@ function cut(change) {
   setTimeout(() => { change(); requestAnimationFrame(() => $("cover").classList.remove("on")); }, 200);
 }
 function openOpening() {
-  game.state = "opening"; stop(); stopSlides(); sound.ambience(0);
+  game.state = "opening"; stop(); stopSlides(); sound.ambience(0); sound.music(0);
   show("opening"); sound.water(0);
   $("to").textContent = guest.name + "へ";
   $("to").style.fontSize = `min(1em, ${(84 / ((Array.from(guest.name).length + 2) * 1.16)).toFixed(2)}vw)`;   // 長い名前も1行に収める
   $("opening").classList.remove("go", "all"); void $("opening").offsetWidth; $("opening").classList.add("go");
   $("from").textContent = "私が撮った写真をお届けします。";
-  prepareRoll();
+  prepareRoll(); roll[0].then(() => sound.prefetch());
 }
 function openShooting() {
   Object.assign(game, { state: "shooting", left: 4, shots: [], since: 0 });
@@ -891,7 +979,8 @@ function openShooting() {
 $("opening").addEventListener("pointerdown", e => { if (e.target !== $("take")) $("opening").classList.add("all"); });   // さわれば、全文がすぐ出る
 $("take").addEventListener("click", () => {
   if ($("cover").classList.contains("on")) return;
-  sound.wake(); cut(() => openShooting());
+  sound.wake(); if (!sound.play("ui_take_button", .6)) setTimeout(() => sound.play("ui_take_button", .6), 160);
+  sound.music(.30, 2); cut(() => openShooting());
 });
 function countLeft() { $("count").textContent = game.left; [...$("film").children].forEach((e, i) => e.classList.toggle("used", i >= game.left)); }
 function touched() { game.idle = 0; $("hint").classList.remove("on"); }
@@ -1101,6 +1190,9 @@ function guide() {
   if (show) $("finger").style.setProperty("--d", gap > 0 ? 1 : -1);
   flag($("finger"), "on", show);
   const ready = live && !off && game.idle > .25;                                 // ピントが合ったら、次はシャッター
+  if (live && gap * game.gap < 0 && !ready) sound.play("focus_tick", .3);
+  game.gap = live ? gap : 0;
+  if (ready && !$("shutter").classList.contains("ready")) sound.play("focus_lock", .4);
   flag($("shutter"), "ready", ready); flag(finder, "fit", live && !off);
   if (live) { if (ready) say(SAY.press); else if (off) say(SAY.focus); }
 }
@@ -1310,8 +1402,8 @@ function labStep(dt) {
     }
     if (!lab.auto && (done / (GW * GH) >= .35 || lab.idle > 7) && lab.printed === 4) { lab.auto = true; $("guide").classList.remove("on"); }
     if (lab.auto && rest / (GW * GH) > .97) { lab.phase = "still"; lab.t = 0; }
-  } else if (lab.phase === "still" && lab.t > .45) { lab.phase = "light"; lab.t = 0; sound.ambience(4); }
-  else if (lab.phase === "light") { lab.red = 1 - smooth(0, .55, lab.t); if (lab.t > .95) { lab.phase = "tint"; lab.t = 0; } }
+  } else if (lab.phase === "still" && lab.t > .45) { lab.phase = "light"; lab.t = 0; }
+  else if (lab.phase === "light") { lab.red = 1 - smooth(0, .55, lab.t); if (lab.t > .95) { lab.phase = "tint"; lab.t = 0; sound.play("develop_bloom", .55); } }
   else if (lab.phase === "tint") { lab.tint = clamp(lab.t / 1.2); if (lab.t > 1.9) { openContact(); return; } }
   const sway = calm.matches ? 0 : lab.red;
   sheet.style.transform = `translate(${(3 * Math.sin(lab.clock * .9) * sway).toFixed(2)}px,${(2.4 * Math.sin(lab.clock * 1.17 + 1) * sway).toFixed(2)}px) rotate(${(.55 * Math.sin(lab.clock * .71) * sway).toFixed(3)}deg)`;
@@ -1324,7 +1416,7 @@ function show(id) {
   $("mute").hidden = id !== "opening" && id !== "lab"; $("mute").className = id === "opening" ? "top" : "low";
 }
 function openDarkroom() {
-  game.state = "darkroom"; sound.ambience(0);
+  game.state = "darkroom"; sound.ambience(2); sound.music(.22); sound.play("darkroom_dip", .55, .25);
   Object.assign(lab, { phase: "bath", t: 0, clock: 0, idle: 0, red: 1, tint: 0, rings: [], last: null, key: 0, stir: 0, auto: false, printed: 0, path: 0, ringAt: 0 });
   lab.want.fill(0); lab.dens.fill(0); rubbing = null;
   game.shots.forEach((q, i) => {
@@ -1341,7 +1433,7 @@ function openDarkroom() {
 }
 function openContact() {
   game.state = "contact"; stop();
-  Object.assign(lab, { phase: "done", red: 0, tint: 1 }); sound.water(0);
+  Object.assign(lab, { phase: "done", red: 0, tint: 1 }); sound.water(0); sound.ambience(3); sound.music(.30);
   sheet.style.transform = ""; $("lab").className = "contact";
   $("guide").classList.remove("on"); $("tap").classList.add("on");
   paintBath(); paintPrint();
@@ -1357,7 +1449,7 @@ function openCard() {
   const c = $("cardPhoto"), p = game.shots[3].photo; c.width = p.width; c.height = p.height; c.getContext("2d").drawImage(p, 0, 0);
   $("lab").className = "card"; flip.classList.add("over");
   setTimeout(() => { if (game.state === "card") makeGift(); }, 1700);   // めくり終わってから作る
-  slideShow(); if (!guest.quiet) sound.koto(.9);
+  slideShow(); sound.ambience(4); sound.reveal();
 }
 $("turn").addEventListener("click", openCard);
 $("again").addEventListener("click", () => { if (game.state === "card" && !$("cover").classList.contains("on")) cut(openOpening); });
@@ -1366,6 +1458,7 @@ $("again").addEventListener("click", () => { if (game.state === "card" && !$("co
 let viewing = -1;
 function view(i) {
   if (game.state !== "contact") return;
+  sound.play(viewing < 0 ? "photo_open" : "photo_swipe", .5);
   viewing = i; $("tap").classList.remove("on");
   const shot = game.shots[i];
   $("bigNo").textContent = `${i + 1} / 4`; $("caption").textContent = shot.result === "good" ? CAPTIONS.good[i] : CAPTIONS.blur;
@@ -1378,6 +1471,7 @@ function openViewer(src, w, h) {
 }
 function closeView() {
   if (viewing < 0) return;
+  sound.play("photo_close", .5);
   $("viewer").classList.remove("on"); $("frames").children[viewing].focus({ preventScroll: true }); viewing = -1;
 }
 for (let i = 0; i < 4; i++) {
@@ -1475,7 +1569,7 @@ $("send").addEventListener("click", async () => {
   let can = false;
   try { can = !!(gift.file && navigator.share && navigator.canShare && navigator.canShare({ files: [gift.file] })); } catch (e) {}
   if (!can) return showGift();
-  try { await navigator.share({ files: [gift.file] }); }
+  try { await navigator.share({ files: [gift.file] }); sound.wake(); sound.play("send_complete", .55, .3); }
   catch (e) { if (e.name !== "AbortError") showGift(); }   // 自分で閉じたときは、何もしない
 });
 const closeSaver = () => { if ($("saver").classList.contains("on")) { $("saver").classList.remove("on"); $("send").focus({ preventScroll: true }); } };
@@ -1545,7 +1639,7 @@ function listLinks() {
 $("names").addEventListener("input", listLinks);
 $("copyAll").addEventListener("click", () => copyText([...$("links").children].map(li => li.querySelector("b").textContent + "\t" + li.querySelector("input[readonly]").value).join("\n"), $("copyAll")));
 function openMake() {
-  stop(); sound.ambience(0); game.state = "make"; show("make");
+  stop(); sound.ambience(0); sound.music(0); game.state = "make"; show("make");
   $("makeNote").hidden = location.protocol === "https:";
   listLinks();
 }
